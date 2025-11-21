@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy Exam Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a2a6c, #2c3e50);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .instructions {
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .instructions h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .instructions ul {
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: #2c3e50;
+            color: white;
+            padding: 15px 25px;
+            font-weight: bold;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin: 10px 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .btn-start {
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #1a2a6c, #2c3e50);
+        }
+        
+        .btn-retry {
+            background: linear-gradient(135deg, #b21f1f, #fdbb2d);
+        }
+        
+        .exam-section {
+            padding: 25px;
+        }
+        
+        .question {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #1a2a6c;
+        }
+        
+        .question h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 1.2rem;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        
+        .option {
+            padding: 12px 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        
+        .option:hover {
+            background-color: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .option.selected {
+            background-color: #d0ebff;
+            border-color: #1a2a6c;
+            font-weight: bold;
+        }
+        
+        .option.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+        }
+        
+        .option.incorrect {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+        }
+        
+        .results-section {
+            padding: 30px;
+            text-align: center;
+            display: none;
+        }
+        
+        .score {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #1a2a6c;
+            margin: 20px 0;
+        }
+        
+        .feedback {
+            margin: 20px 0;
+            font-size: 1.3rem;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        
+        .answers-review {
+            text-align: left;
+            margin-top: 30px;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .question-review {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .question-review:last-child {
+            border-bottom: none;
+        }
+        
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #2c3e50;
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .question {
+                padding: 15px;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Pharmacy Exam Quiz</h1>
+            <p class="subtitle">Based on "Introduction to Pharmacy" by Arsema T.</p>
+        </header>
+        
+        <section class="instructions" id="instructions">
+            <h2>Exam Instructions</h2>
+            <ul>
+                <li>This exam contains <strong>75+ questions</strong> based on the "Introduction to Pharmacy" presentation</li>
+                <li>You can answer questions in any order</li>
+                <li>Select your answer by clicking on the option</li>
+                <li>Use the navigation buttons to move between questions</li>
+                <li>Click "Submit Exam" when you're finished to see your score</li>
+                <li>You'll receive detailed feedback with correct answers</li>
+            </ul>
+            <div class="controls">
+                <button class="btn btn-start" id="startBtn">Start Exam</button>
+            </div>
+        </section>
+        
+        <section class="exam-section hidden" id="examSection">
+            <div class="stats">
+                <div>Question: <span id="currentQuestion">1</span> of <span id="totalQuestions">75</span></div>
+                <div>Score: <span id="currentScore">0</span></div>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress" id="progressBar"></div>
+            </div>
+            
+            <div id="questionsContainer">
+                <!-- Questions will be dynamically inserted here -->
+            </div>
+            
+            <div class="controls">
+                <button class="btn" id="prevBtn">Previous</button>
+                <button class="btn" id="nextBtn">Next</button>
+                <button class="btn btn-submit" id="submitBtn">Submit Exam</button>
+            </div>
+        </section>
+        
+        <section class="results-section" id="resultsSection">
+            <h2>Exam Results</h2>
+            <div class="score" id="score">0/75</div>
+            <div class="feedback" id="feedback">Keep practicing to improve your score!</div>
+            
+            <div class="answers-review" id="answersReview">
+                <h3>Review Your Answers</h3>
+                <!-- Answer review will be dynamically inserted here -->
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-retry" id="retryBtn">Try Again</button>
+            </div>
+        </section>
+        
+        <footer>
+            <p>Pharmacy Exam System &copy; 2023 | Based on "Introduction to Pharmacy" by Arsema T.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Questions data
+        const questions = [
+            {
+                id: 1,
+                question: "What year was the Ethiopian healthcare system founded?",
+                options: [
+                    "A) 1952",
+                    "B) 1963", 
+                    "C) 1908",
+                    "D) 1911"
+                ],
+                correct: 2
+            },
+            {
+                id: 2,
+                question: "The Alma-Ata declaration aimed to achieve Health For All by:",
+                options: [
+                    "A) 1985",
+                    "B) 1990",
+                    "C) 2000", 
+                    "D) 2010"
+                ],
+                correct: 2
+            },
+            {
+                id: 3,
+                question: "Which of these is NOT one of the three pillars of the Ethiopian health sector since 2001 E.C.?",
+                options: [
+                    "A) Service provider",
+                    "B) Service purchaser", 
+                    "C) Health regulator",
+                    "D) Pharmaceutical manufacturer"
+                ],
+                correct: 3
+            },
+            {
+                id: 4,
+                question: "The current Ethiopian health policy prioritizes:",
+                options: [
+                    "A) Urban specialized care",
+                    "B) Surgical interventions",
+                    "C) Rural and unprivileged urban population", 
+                    "D) International health tourism"
+                ],
+                correct: 2
+            },
+            {
+                id: 5,
+                question: "Pharmacognosy primarily deals with:",
+                options: [
+                    "A) Drug synthesis",
+                    "B) Natural products in crude form", 
+                    "C) Drug interactions in the body",
+                    "D) Pharmaceutical formulations"
+                ],
+                correct: 1
+            },
+            {
+                id: 6,
+                question: "Which department would be responsible for studying how drugs affect bodily functions?",
+                options: [
+                    "A) Pharmaceutics",
+                    "B) Pharmacology and therapeutics", 
+                    "C) Pharmaceutical chemistry",
+                    "D) Pharmacy practice"
+                ],
+                correct: 1
+            },
+            {
+                id: 7,
+                question: "The symbol of pharmacy featuring a snake originates from:",
+                options: [
+                    "A) Ancient Chinese medicine",
+                    "B) Greek mythology of Asclepius", 
+                    "C) Egyptian papyrus",
+                    "D) Babylonian magic"
+                ],
+                correct: 1
+            },
+            {
+                id: 8,
+                question: "In nuclear pharmacy, radioactive drugs are used for:",
+                options: [
+                    "A) Pain management",
+                    "B) Diagnosis and treatment", 
+                    "C) Sterilization",
+                    "D) Drug testing"
+                ],
+                correct: 1
+            },
+            {
+                id: 9,
+                question: "Who is traditionally regarded as the 'father of medicine'?",
+                options: [
+                    "A) Dioscorides",
+                    "B) Galen",
+                    "C) Hippocrates", 
+                    "D) Paracelsus"
+                ],
+                correct: 2
+            },
+            {
+                id: 10,
+                question: "The first known prescriptions date back to 2700 BC and were written by:",
+                options: [
+                    "A) Egyptians",
+                    "B) Greeks",
+                    "C) Sumerians", 
+                    "D) Chinese"
+                ],
+                correct: 2
+            },
+            {
+                id: 11,
+                question: "De Materia Medica, a standard encyclopedia of drugs until the 16th century, was written by:",
+                options: [
+                    "A) Galen",
+                    "B) Hippocrates",
+                    "C) Dioscorides", 
+                    "D) Shen Nung"
+                ],
+                correct: 2
+            },
+            {
+                id: 12,
+                question: "Galenicals refer to pharmaceuticals prepared by:",
+                options: [
+                    "A) Chemical synthesis",
+                    "B) Mechanical means", 
+                    "C) Genetic engineering",
+                    "D) Fermentation processes"
+                ],
+                correct: 1
+            },
+            {
+                id: 13,
+                question: "The first private-owned drug stores were established in Baghdad during:",
+                options: [
+                    "A) 5th century",
+                    "B) 8th century", 
+                    "C) 12th century",
+                    "D) 15th century"
+                ],
+                correct: 1
+            },
+            {
+                id: 14,
+                question: "The first official pharmacopoeia originated in Florence in:",
+                options: [
+                    "A) 1271",
+                    "B) 1498", 
+                    "C) 1500",
+                    "D) 1865"
+                ],
+                correct: 1
+            },
+            {
+                id: 15,
+                question: "Paracelsus is known for advocating:",
+                options: [
+                    "A) Herbal medicine only",
+                    "B) Chemically prepared drugs", 
+                    "C) Spiritual healing",
+                    "D) Surgical interventions"
+                ],
+                correct: 1
+            },
+            {
+                id: 16,
+                question: "The International Pharmaceutical Federation (FIP) was founded in:",
+                options: [
+                    "A) 1865",
+                    "B) 1911", 
+                    "C) 1950",
+                    "D) 1960"
+                ],
+                correct: 1
+            },
+            {
+                id: 17,
+                question: "Which dosage form consists of suspensions of fine particles in gas?",
+                options: [
+                    "A) Creams",
+                    "B) Aerosols", 
+                    "C) Elixirs",
+                    "D) Suppositories"
+                ],
+                correct: 1
+            },
+            {
+                id: 18,
+                question: "Capsules are composed primarily of:",
+                options: [
+                    "A) Starch",
+                    "B) Gelatin", 
+                    "C) Cellulose",
+                    "D) Sugar"
+                ],
+                correct: 1
+            },
+            {
+                id: 19,
+                question: "Elixirs differ from syrups in that they are:",
+                options: [
+                    "A) More sweet and viscous",
+                    "B) Less sweet and less viscous", 
+                    "C) Always alcoholic",
+                    "D) Never colored"
+                ],
+                correct: 1
+            },
+            {
+                id: 20,
+                question: "Which dosage form is designed to dissolve slowly in the mouth for localized effects?",
+                options: [
+                    "A) Tablets",
+                    "B) Lozenges", 
+                    "C) Capsules",
+                    "D) Syrups"
+                ],
+                correct: 1
+            },
+            {
+                id: 21,
+                question: "Liniments are characterized as:",
+                options: [
+                    "A) Solid preparations for internal use",
+                    "B) Alcoholic or oleaginous solutions for external use", 
+                    "C) Aqueous solutions for irrigation",
+                    "D) Semisolid preparations for mucous membranes"
+                ],
+                correct: 1
+            },
+            {
+                id: 22,
+                question: "Tinctures are typically:",
+                options: [
+                    "A) Aqueous solutions",
+                    "B) Alcoholic or hydro-alcoholic solutions", 
+                    "C) Oil-based solutions",
+                    "D) Glycerin-based solutions"
+                ],
+                correct: 1
+            },
+            {
+                id: 23,
+                question: "Transdermal patches deliver medication:",
+                options: [
+                    "A) Through the digestive system",
+                    "B) Through the skin into bloodstream", 
+                    "C) Through inhalation",
+                    "D) Through mucosal absorption"
+                ],
+                correct: 1
+            },
+            {
+                id: 24,
+                question: "Which dosage form would be most appropriate for bladder irrigation?",
+                options: [
+                    "A) Linctuses",
+                    "B) Irrigation solutions", 
+                    "C) Gargles",
+                    "D) Insufflations"
+                ],
+                correct: 1
+            },
+            {
+                id: 25,
+                question: "The first pharmacy serving the general public in Ethiopia was established by:",
+                options: [
+                    "A) Emperor Minilik II",
+                    "B) Dr. Merab", 
+                    "C) Foreign traders",
+                    "D) Christian missionaries"
+                ],
+                correct: 1
+            },
+            {
+                id: 26,
+                question: "The first legislation regulating healthcare professionals in Ethiopia was promulgated in:",
+                options: [
+                    "A) 1908",
+                    "B) 1911",
+                    "C) 1930", 
+                    "D) 1961"
+                ],
+                correct: 2
+            },
+            {
+                id: 27,
+                question: "The School of Pharmacy at Addis Ababa University was established in:",
+                options: [
+                    "A) 1930-31",
+                    "B) 1954-55 EC (1961-62 GC)", 
+                    "C) 1978-79",
+                    "D) 2001-02"
+                ],
+                correct: 1
+            },
+            {
+                id: 28,
+                question: "The Ethiopian Pharmacists Association was formed officially in:",
+                options: [
+                    "A) 1961",
+                    "B) 1974", 
+                    "C) 1985",
+                    "D) 2001"
+                ],
+                correct: 1
+            },
+            {
+                id: 29,
+                question: "Which type of pharmacy setting requires a registered pharmacist with three years experience?",
+                options: [
+                    "A) Drug store",
+                    "B) Rural drug vendor",
+                    "C) Pharmacy", 
+                    "D) Animal drug store"
+                ],
+                correct: 2
+            },
+            {
+                id: 30,
+                question: "The undergraduate BPharm curriculum in Ethiopia was revised to be patient-centered since:",
+                options: [
+                    "A) 1974 EC",
+                    "B) 1994 EC",
+                    "C) 2001 EC", 
+                    "D) 2009 EC"
+                ],
+                correct: 2
+            },
+            {
+                id: 31,
+                question: "The symbol 'Rx' in prescriptions is an abbreviation for:",
+                options: [
+                    "A) 'Right'",
+                    "B) 'Recipe' (Latin for 'take')", 
+                    "C) 'Prescription'",
+                    "D) 'Treatment'"
+                ],
+                correct: 1
+            },
+            {
+                id: 32,
+                question: "Which part of the prescription contains directions to the pharmacist on compounding?",
+                options: [
+                    "A) Superscription",
+                    "B) Inscription",
+                    "C) Subscription", 
+                    "D) Signature"
+                ],
+                correct: 2
+            },
+            {
+                id: 33,
+                question: "The directions to the patient are found in which part of the prescription?",
+                options: [
+                    "A) Superscription",
+                    "B) Inscription",
+                    "C) Subscription",
+                    "D) Signature" 
+                ],
+                correct: 3
+            },
+            {
+                id: 34,
+                question: "Which color prescription paper is used for narcotic drugs in Ethiopia?",
+                options: [
+                    "A) White",
+                    "B) Blue",
+                    "C) Red", 
+                    "D) Yellow"
+                ],
+                correct: 2
+            },
+            {
+                id: 35,
+                question: "The abbreviation 'PO' means:",
+                options: [
+                    "A) By mouth", 
+                    "B) After meals",
+                    "C) As needed",
+                    "D) At bedtime"
+                ],
+                correct: 0
+            },
+            {
+                id: 36,
+                question: "'BID' in prescription directions means:",
+                options: [
+                    "A) Once daily",
+                    "B) Twice daily", 
+                    "C) Three times daily",
+                    "D) Four times daily"
+                ],
+                correct: 1
+            },
+            {
+                id: 37,
+                question: "'PRN' indicates the medication should be taken:",
+                options: [
+                    "A) Immediately",
+                    "B) Before meals",
+                    "C) As needed", 
+                    "D) After meals"
+                ],
+                correct: 2
+            },
+            {
+                id: 38,
+                question: "Which abbreviation means 'every day'?",
+                options: [
+                    "A) QOD",
+                    "B) QD", 
+                    "C) QH",
+                    "D) QWK"
+                ],
+                correct: 1
+            },
+            {
+                id: 39,
+                question: "An agent that relieves pain without causing loss of consciousness is:",
+                options: [
+                    "A) Antipyretic",
+                    "B) Analgesic", 
+                    "C) Antitussive",
+                    "D) Anti-inflammatory"
+                ],
+                correct: 1
+            },
+            {
+                id: 40,
+                question: "A substance that inhibits microorganism growth without necessarily killing them is:",
+                options: [
+                    "A) Antibiotic",
+                    "B) Antiseptic", 
+                    "C) Disinfectant",
+                    "D) Sterilant"
+                ],
+                correct: 1
+            },
+            {
+                id: 41,
+                question: "The term 'hygroscopic' means:",
+                options: [
+                    "A) Resistant to moisture",
+                    "B) Readily absorbing moisture", 
+                    "C) Water-repelling",
+                    "D) Moisture-producing"
+                ],
+                correct: 1
+            },
+            {
+                id: 42,
+                question: "A 'contraindication' refers to:",
+                options: [
+                    "A) Expected side effects",
+                    "B) Conditions making treatment improper", 
+                    "C) Drug interactions",
+                    "D) Recommended dosage"
+                ],
+                correct: 1
+            },
+            {
+                id: 43,
+                question: "The root word 'cardi/o' refers to:",
+                options: [
+                    "A) Heart", 
+                    "B) Liver",
+                    "C) Kidney",
+                    "D) Lungs"
+                ],
+                correct: 0
+            },
+            {
+                id: 44,
+                question: "'Hypertension' means:",
+                options: [
+                    "A) Low blood pressure",
+                    "B) High blood pressure", 
+                    "C) Normal blood pressure",
+                    "D) Irregular blood pressure"
+                ],
+                correct: 1
+            },
+            {
+                id: 45,
+                question: "'Edema' refers to:",
+                options: [
+                    "A) Skin redness",
+                    "B) Fluid accumulation in tissues", 
+                    "C) Fever",
+                    "D) Breathing difficulty"
+                ],
+                correct: 1
+            },
+            {
+                id: 46,
+                question: "The suffix '-itis' typically indicates:",
+                options: [
+                    "A) Surgical removal",
+                    "B) Inflammation", 
+                    "C) Deficiency",
+                    "D) Enlargement"
+                ],
+                correct: 1
+            },
+            {
+                id: 47,
+                question: "The word 'hospital' is derived from the Latin word meaning:",
+                options: [
+                    "A) Healing place",
+                    "B) Place where guests are received", 
+                    "C) Treatment center",
+                    "D) Doctor's house"
+                ],
+                correct: 1
+            },
+            {
+                id: 48,
+                question: "Which is NOT a primary function of hospitals?",
+                options: [
+                    "A) Patient care",
+                    "B) Education",
+                    "C) Research",
+                    "D) Drug manufacturing" 
+                ],
+                correct: 3
+            },
+            {
+                id: 49,
+                question: "Hospital pharmacists participate in which important committee?",
+                options: [
+                    "A) Finance committee",
+                    "B) Drug and Therapeutic Committee", 
+                    "C) Building committee",
+                    "D) Transport committee"
+                ],
+                correct: 1
+            },
+            {
+                id: 50,
+                question: "Which activity is NOT typically part of clinical pharmacy service?",
+                options: [
+                    "A) Patient medication review",
+                    "B) Therapeutic drug monitoring",
+                    "C) Drug manufacturing", 
+                    "D) Medication counseling"
+                ],
+                correct: 2
+            },
+            {
+                id: 51,
+                question: "Hospital pharmacists have better opportunity than community pharmacists to:",
+                options: [
+                    "A) Access medical records", 
+                    "B) Sell OTC products",
+                    "C) Manage business operations",
+                    "D) Work flexible hours"
+                ],
+                correct: 0
+            },
+            {
+                id: 52,
+                question: "Community pharmacy is also known as:",
+                options: [
+                    "A) Institutional pharmacy",
+                    "B) Retail pharmacy", 
+                    "C) Industrial pharmacy",
+                    "D) Regulatory pharmacy"
+                ],
+                correct: 1
+            },
+            {
+                id: 53,
+                question: "When dispensing, community pharmacists must assess all EXCEPT:",
+                options: [
+                    "A) Patient's income level", 
+                    "B) Appropriateness of medication",
+                    "C) Potential drug interactions",
+                    "D) Patient allergies"
+                ],
+                correct: 0
+            },
+            {
+                id: 54,
+                question: "Pharmaceutical care involves:",
+                options: [
+                    "A) Only drug dispensing",
+                    "B) Only business management",
+                    "C) Responsible provision of drug therapy for definite outcomes", 
+                    "D) Only prescription filling"
+                ],
+                correct: 2
+            },
+            {
+                id: 55,
+                question: "Which service is typically provided by community pharmacies?",
+                options: [
+                    "A) Major surgery",
+                    "B) Hospital admission",
+                    "C) Emergency hormonal contraception", 
+                    "D) Intensive care"
+                ],
+                correct: 2
+            },
+            {
+                id: 56,
+                question: "Pharmaceutical sales representatives typically call upon:",
+                options: [
+                    "A) Only physicians",
+                    "B) Only pharmacists",
+                    "C) Physicians, pharmacists, and nurses", 
+                    "D) Only hospital administrators"
+                ],
+                correct: 2
+            },
+            {
+                id: 57,
+                question: "Which department in pharmaceutical industry oversees profit/loss for specific products?",
+                options: [
+                    "A) Marketing strategy",
+                    "B) Product management", 
+                    "C) Life cycle management",
+                    "D) Promotion"
+                ],
+                correct: 1
+            },
+            {
+                id: 58,
+                question: "Quality control departments ensure all EXCEPT:",
+                options: [
+                    "A) Product potency",
+                    "B) Product purity",
+                    "C) Product pricing", 
+                    "D) Dose uniformity"
+                ],
+                correct: 2
+            },
+            {
+                id: 59,
+                question: "Pharmacists in regulatory affairs handle interactions with:",
+                options: [
+                    "A) Medicine regulatory bodies", 
+                    "B) Sales representatives only",
+                    "C) Hospital committees",
+                    "D) Community pharmacies only"
+                ],
+                correct: 0
+            },
+            {
+                id: 60,
+                question: "Pharmacists in government may participate in:",
+                options: [
+                    "A) Only drug dispensing",
+                    "B) Formulating health and drug policies", 
+                    "C) Only quality control",
+                    "D) Only drug registration"
+                ],
+                correct: 1
+            },
+            {
+                id: 61,
+                question: "The 'seven-star pharmacist' concept was introduced by:",
+                options: [
+                    "A) FDA",
+                    "B) WHO and FIP", 
+                    "C) EPA",
+                    "D) FMHACA"
+                ],
+                correct: 1
+            },
+            {
+                id: 62,
+                question: "Which is NOT one of the seven-star pharmacist roles?",
+                options: [
+                    "A) Caregiver",
+                    "B) Decision-maker",
+                    "C) Drug manufacturer", 
+                    "D) Teacher"
+                ],
+                correct: 2
+            },
+            {
+                id: 63,
+                question: "As communicators, pharmacists serve as a link between:",
+                options: [
+                    "A) Manufacturer and regulator",
+                    "B) Prescriber and patient", 
+                    "C) Government and industry",
+                    "D) Importer and exporter"
+                ],
+                correct: 1
+            },
+            {
+                id: 64,
+                question: "Life-long learning for pharmacists:",
+                options: [
+                    "A) Is unnecessary after graduation",
+                    "B) Should begin in pharmacy school", 
+                    "C) Is only required for academic pharmacists",
+                    "D) Is optional for community pharmacists"
+                ],
+                correct: 1
+            },
+            {
+                id: 65,
+                question: "Pharmacist involvement in healthcare teams has been shown to improve:",
+                options: [
+                    "A) Medication errors", 
+                    "B) Hospital building maintenance",
+                    "C) Physician salaries",
+                    "D) Insurance processing"
+                ],
+                correct: 0
+            },
+            {
+                id: 66,
+                question: "A patient presents a prescription with 'i tab PO TID pc'. How should they take the medication?",
+                options: [
+                    "A) One tablet by mouth three times daily after meals", 
+                    "B) One tablet by mouth twice daily before meals",
+                    "C) One tablet by rectum three times daily",
+                    "D) One tablet by mouth once daily at bedtime"
+                ],
+                correct: 0
+            },
+            {
+                id: 67,
+                question: "'ii gtts OS QID' means:",
+                options: [
+                    "A) Two drops in left eye four times daily", 
+                    "B) Two drops in right eye four times daily",
+                    "C) Two drops in left ear four times daily",
+                    "D) Two drops in right ear four times daily"
+                ],
+                correct: 0
+            },
+            {
+                id: 68,
+                question: "A medication labeled 'UD' means:",
+                options: [
+                    "A) As directed",
+                    "B) Unit dose", 
+                    "C) Once daily",
+                    "D) Under tongue"
+                ],
+                correct: 1
+            },
+            {
+                id: 69,
+                question: "If a drug is described as 'hygroscopic', how should it be stored?",
+                options: [
+                    "A) In direct sunlight",
+                    "B) In moist environment",
+                    "C) In airtight container", 
+                    "D) In refrigerator only"
+                ],
+                correct: 2
+            },
+            {
+                id: 70,
+                question: "A patient needs a medication that is not commercially available in the required strength. Which pharmacy setting would be most appropriate?",
+                options: [
+                    "A) Community pharmacy offering compounding", 
+                    "B) Hospital pharmacy only for inpatients",
+                    "C) Industrial pharmacy for mass production",
+                    "D) Regulatory pharmacy for approval"
+                ],
+                correct: 0
+            },
+            {
+                id: 71,
+                question: "Which pharmaceutical department would be responsible for developing new drug delivery systems?",
+                options: [
+                    "A) Pharmacognosy",
+                    "B) Pharmaceutics", 
+                    "C) Pharmacology",
+                    "D) Pharmacy practice"
+                ],
+                correct: 1
+            },
+            {
+                id: 72,
+                question: "The 'doctrine of signature' advocated by Paracelsus suggested:",
+                options: [
+                    "A) Drugs should be signed by physicians",
+                    "B) God placed signs on healing substances indicating their use", 
+                    "C) All drugs require prescription signatures",
+                    "D) Drugs should be labeled with chemical structures"
+                ],
+                correct: 1
+            },
+            {
+                id: 73,
+                question: "In ancient Greece, patients hoping for healing would sleep in temples of:",
+                options: [
+                    "A) Hippocrates",
+                    "B) Asclepius", 
+                    "C) Galen",
+                    "D) Dioscorides"
+                ],
+                correct: 1
+            },
+            {
+                id: 74,
+                question: "The first International Congress of Pharmacy was convened in:",
+                options: [
+                    "A) London, 1850",
+                    "B) Braunschweig, Germany, 1865", 
+                    "C) Paris, 1900",
+                    "D) Baghdad, 1911"
+                ],
+                correct: 1
+            },
+            {
+                id: 75,
+                question: "FMHACA in Ethiopia is primarily concerned with:",
+                options: [
+                    "A) Drug manufacturing only",
+                    "B) Drug regulation and quality control", 
+                    "C) Pharmacy education only",
+                    "D) Hospital management only"
+                ],
+                correct: 1
+            }
+        ];
+
+        // DOM Elements
+        const instructionsSection = document.getElementById('instructions');
+        const examSection = document.getElementById('examSection');
+        const resultsSection = document.getElementById('resultsSection');
+        const startBtn = document.getElementById('startBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const retryBtn = document.getElementById('retryBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const questionsContainer = document.getElementById('questionsContainer');
+        const currentQuestionSpan = document.getElementById('currentQuestion');
+        const totalQuestionsSpan = document.getElementById('totalQuestions');
+        const currentScoreSpan = document.getElementById('currentScore');
+        const progressBar = document.getElementById('progressBar');
+        const scoreElement = document.getElementById('score');
+        const feedbackElement = document.getElementById('feedback');
+        const answersReview = document.getElementById('answersReview');
+
+        // Exam state
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let examSubmitted = false;
+
+        // Initialize the exam
+        function initExam() {
+            totalQuestionsSpan.textContent = questions.length;
+            displayQuestion(currentQuestionIndex);
+            updateNavigation();
+        }
+
+        // Display a question
+        function displayQuestion(index) {
+            const question = questions[index];
+            currentQuestionSpan.textContent = index + 1;
+            
+            let optionsHTML = '';
+            question.options.forEach((option, i) => {
+                const isSelected = userAnswers[index] === i;
+                const selectedClass = isSelected ? 'selected' : '';
+                optionsHTML += `
+                    <div class="option ${selectedClass}" data-index="${i}">
+                        ${option}
+                    </div>
+                `;
+            });
+            
+            questionsContainer.innerHTML = `
+                <div class="question">
+                    <h3>${question.id}. ${question.question}</h3>
+                    <div class="options">
+                        ${optionsHTML}
+                    </div>
+                </div>
+            `;
+            
+            // Add event listeners to options
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    if (examSubmitted) return;
+                    
+                    const optionIndex = parseInt(this.getAttribute('data-index'));
+                    userAnswers[currentQuestionIndex] = optionIndex;
+                    
+                    // Update UI
+                    document.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    
+                    updateScore();
+                });
+            });
+            
+            updateProgressBar();
+        }
+
+        // Update navigation buttons
+        function updateNavigation() {
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.disabled = currentQuestionIndex === questions.length - 1;
+        }
+
+        // Update progress bar
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Update score display
+        function updateScore() {
+            let score = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer !== null && answer === questions[index].correct) {
+                    score++;
+                }
+            });
+            currentScoreSpan.textContent = score;
+        }
+
+        // Calculate final score
+        function calculateScore() {
+            let score = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === questions[index].correct) {
+                    score++;
+                }
+            });
+            return score;
+        }
+
+        // Show results
+        function showResults() {
+            const score = calculateScore();
+            const percentage = (score / questions.length) * 100;
+            
+            scoreElement.textContent = `${score}/${questions.length}`;
+            
+            let feedback = '';
+            if (percentage >= 90) {
+                feedback = 'Outstanding! You have excellent knowledge of pharmacy fundamentals.';
+            } else if (percentage >= 80) {
+                feedback = 'Great job! You have a strong understanding of pharmacy concepts.';
+            } else if (percentage >= 70) {
+                feedback = 'Good work! You have a solid foundation in pharmacy.';
+            } else if (percentage >= 60) {
+                feedback = 'Not bad! Review the areas you missed to improve your knowledge.';
+            } else {
+                feedback = 'Keep studying! Review the material and try again.';
+            }
+            
+            feedbackElement.textContent = feedback;
+            
+            // Generate answer review
+            let reviewHTML = '';
+            questions.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === question.correct;
+                const answerClass = isCorrect ? 'correct' : 'incorrect';
+                
+                reviewHTML += `
+                    <div class="question-review">
+                        <p><strong>${question.id}. ${question.question}</strong></p>
+                        <p>Your answer: <span class="${answerClass}">${userAnswer !== null ? question.options[userAnswer] : 'Not answered'}</span></p>
+                        <p>Correct answer: <span class="correct">${question.options[question.correct]}</span></p>
+                    </div>
+                `;
+            });
+            
+            answersReview.innerHTML = `<h3>Review Your Answers</h3>${reviewHTML}`;
+            
+            examSection.classList.add('hidden');
+            resultsSection.style.display = 'block';
+        }
+
+        // Event Listeners
+        startBtn.addEventListener('click', function() {
+            instructionsSection.style.display = 'none';
+            examSection.classList.remove('hidden');
+            initExam();
+        });
+
+        submitBtn.addEventListener('click', function() {
+            examSubmitted = true;
+            showResults();
+        });
+
+        retryBtn.addEventListener('click', function() {
+            // Reset exam state
+            currentQuestionIndex = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            examSubmitted = false;
+            
+            // Show instructions
+            resultsSection.style.display = 'none';
+            instructionsSection.style.display = 'block';
+        });
+
+        prevBtn.addEventListener('click', function() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion(currentQuestionIndex);
+                updateNavigation();
+            }
+        });
+
+        nextBtn.addEventListener('click', function() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion(currentQuestionIndex);
+                updateNavigation();
+            }
+        });
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Any additional initialization if needed
+        });
+    </script>
+</body>
+</html>
